@@ -1,11 +1,11 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./style.css"><title>PD Finger Bilateral V0.2.0</title><style>[hidden]{display:none!important}input[type=checkbox]{width:auto;min-height:auto;margin:0 6px 0 0;vertical-align:middle}.steps{display:flex;gap:6px;flex-wrap:wrap}.steps span{padding:6px 10px;border-radius:8px;background:#f1f6f8}.steps .active{background:#0e807d;color:white}.filebox{padding:12px;background:#f1f6f8;border-radius:9px}input[type=file]{background:white;min-height:48px}button{touch-action:manipulation}.reviewline{display:flex;gap:8px;align-items:center}.reviewline input{width:100px}#captureStatus{overflow-wrap:anywhere}#status{margin-top:10px}.danger{color:#a13a27}#results td{white-space:nowrap}#reviewVideo{max-height:320px}#plot{max-height:230px}.big{font-size:26px;font-weight:700}</style></head><body><main>
-<header class="hero"><h1>拇指—食指对合 · 双手测试 V0.2.0</h1><p>原 V0.5.1 视频引擎 + 原 V0.6 运动学分析 · 视频在浏览器本地处理</p></header>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./style.css"><title>PD Finger Bilateral V0.2.1</title><style>[hidden]{display:none!important}input[type=checkbox]{width:auto;min-height:auto;margin:0 6px 0 0;vertical-align:middle}.steps{display:flex;gap:6px;flex-wrap:wrap}.steps span{padding:6px 10px;border-radius:8px;background:#f1f6f8}.steps .active{background:#0e807d;color:white}.filebox{padding:12px;background:#f1f6f8;border-radius:9px}input[type=file]{background:white;min-height:48px}button{touch-action:manipulation}.reviewline{display:flex;gap:8px;align-items:center}.reviewline input{width:100px}#captureStatus{overflow-wrap:anywhere}#status{margin-top:10px}.danger{color:#a13a27}#results td{white-space:nowrap}#reviewVideo{max-height:320px}#plot{max-height:230px}.big{font-size:26px;font-weight:700}</style></head><body><main>
+<header class="hero"><h1>拇指—食指对合 · 双手测试 V0.2.1</h1><p>原 V0.5.1 视频引擎 + V0.2.1 局部极值分析 · 视频在浏览器本地处理</p></header>
 <section id="setup"><h2>1. 测试设置</h2><div class="row"><div><label for="subject">去标识研究编号</label><input id="subject" placeholder="TEST001"></div><div><label for="visit">访视编号</label><input id="visit" value="S1"></div><div><label for="mode">测试模式</label><select id="mode"><option value="home">居家：每手1轮</option><option value="research">科研：每手2轮</option></select></div><div><label for="first">起始手</label><select id="first"><option value="R">右手</option><option value="L">左手</option></select></div><div><label for="samplefps">请求采样率</label><select id="samplefps"><option value="30">30次/视频秒（推荐）</option><option value="25">25次/视频秒</option><option value="60">60次/视频秒（确认原视频为60fps）</option></select></div></div><p class="note">每手首次练习3次；正式测试10次。两指分开开始，指尖相碰后再次分开为1次；开始和结束各保持约1秒。每段建议1080p、30fps、单手清晰入镜，最好不超过20秒。原引擎使用CPU，不在采集时初始化模型。</p><button class="btn" id="begin">开始准备</button> <a href="./index.html">返回原版单手程序</a></section>
 <section id="capture" hidden><h2 id="taskTitle"></h2><div id="slots" class="steps"></div><div id="practice"><p class="note">本手首次测试：先练习3次（不录制）。</p><label><input type="checkbox" id="practiced">已完成练习3次</label></div><p>正式测试：尽可能快、充分地对合10次，保持单手在画面内。</p><div class="filebox"><label for="file">选择本地手机视频（MP4/MOV等）</label><input id="file" type="file" accept="video/*"><p id="captureStatus" class="muted">选择视频后预览，确认手别再保存。</p></div><video id="video" controls playsinline muted preload="metadata"></video><label><input type="checkbox" id="sideConfirm">已核对本段视频为当前测试手</label><div class="actions"><button class="btn" id="saveClip" disabled>保存视频，继续采集</button><button class="btn alt" id="skipClip">跳过本轮</button></div></section>
 <section id="rest" hidden><h2>试次间休息</h2><div id="clock" class="clock">5</div><p class="muted">计时从本次保存视频开始，不代表预先录制视频的实际动作间隔。</p><button class="btn" id="next" disabled>继续下一轮</button></section>
 <section id="batch" hidden><h2>2. 统一视频分析</h2><p class="note">沿用原版按时间点定位、960像素画布、CPU IMAGE模式。真实视频帧率未验证；请保持页面在前台。</p><div id="queue"></div><div class="actions"><button class="btn" id="runBatch">开始全部分析</button><button class="btn alt" id="cancel" disabled>中止当前分析</button><button class="btn alt" id="goReview" disabled>复核已有结果</button></div><progress id="progress" max="100" value="0"></progress><div id="progressText" class="muted">0%</div><div id="status" class="status" aria-live="polite">等待采集完成。</div><div id="analysisVideoHolder"></div><div class="stats" hidden><div id="count"></div><div id="fpsStat"></div><div id="frames"></div><div id="coverage"></div></div></section>
 <section id="reviewPanel" hidden><h2 id="reviewTitle">3. 人工复核</h2><p id="reviewMetrics"></p><canvas width="760" height="200" id="plot"></canvas><div id="reviewVideoHolder"></div><label for="manual">人工实际计数（科研模式必须填写）</label><input id="manual" type="number" min="0" step="1" placeholder="请核对视频中的实际次数"><label for="review">复核结论</label><select id="review"><option value="未复核">请选择</option><option>计数基本准确</option><option>需修正</option><option>视频不合格</option></select><div class="actions"><button class="btn" id="saveReview">保存并复核下一轮</button><button class="btn alt" id="backBatch">返回分析列表</button></div><p class="danger" id="reviewError"></p></section>
-<section id="resultPanel" hidden><h2>4. 左右手汇总</h2><p id="resultNote" class="note"></p><div class="scroller"><table id="results"><thead><tr><th>试次</th><th>自动次数</th><th>人工次数</th><th>检出率</th><th>有效周期</th><th>平均幅度</th><th>平均速度</th><th>周期CV%</th><th>幅度递减%</th><th>速度递减%</th><th>纳入汇总</th></tr></thead><tbody></tbody></table></div><div id="aggregate"></div><p class="muted">原V0.6完整周期以相邻对合事件为边界，10次事件通常只有9个可分析间隔。幅度与速度为归一化二维距离及其变化率，不是物理单位。仅人工核对且满足质控的试次进入汇总；不一致仍完整导出。</p><div class="actions"><button class="btn" id="exportJSON">完整JSON</button><button class="btn alt" id="exportCSV">试次指标CSV</button><button class="btn alt" id="exportRaw">逐帧CSV</button><button class="btn alt" id="exportCycles">逐周期CSV</button><button class="btn alt" id="exportAggregate">双侧汇总CSV</button><button class="btn alt" id="backResults">返回列表</button></div></section><div class="footer">研究原型 · 非诊断工具 · 刷新页面将丢失尚未导出的数据及队列</div></main><script type="module">
+<section id="resultPanel" hidden><h2>4. 左右手汇总</h2><p id="resultNote" class="note"></p><div class="scroller"><table id="results"><thead><tr><th>试次</th><th>自动次数</th><th>人工次数</th><th>检出率</th><th>有效周期</th><th>平均幅度</th><th>平均速度</th><th>周期CV%</th><th>幅度递减%</th><th>速度递减%</th><th>纳入汇总</th></tr></thead><tbody></tbody></table></div><div id="aggregate"></div><p class="muted">完整周期以相邻对合事件为边界，10次事件通常只有9个可分析间隔。幅度与速度为归一化二维距离及其变化率，不是物理单位。不同突出度计数不一致时标记人工复核并排除自动汇总。仅人工核对且满足质控的试次进入汇总；不一致仍完整导出。</p><div class="actions"><button class="btn" id="exportJSON">完整JSON</button><button class="btn alt" id="exportCSV">试次指标CSV</button><button class="btn alt" id="exportRaw">逐帧CSV</button><button class="btn alt" id="exportCycles">逐周期CSV</button><button class="btn alt" id="exportAggregate">双侧汇总CSV</button><button class="btn alt" id="backResults">返回列表</button></div></section><div class="footer">研究原型 · 非诊断工具 · 刷新页面将丢失尚未导出的数据及队列</div></main><script type="module">
 "use strict";const $=id=>document.getElementById(id),v=$("video");let detector=null,loading=null,fileURL=null,job=null;
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sd=a=>a.length>1?Math.sqrt(a.reduce((s,x)=>s+(x-mean(a))**2,0)/(a.length-1)):null;
@@ -104,64 +104,46 @@ async function seek(video,time,run){
  if(video.videoWidth<2||video.videoHeight<2)throw Error("定位后画面宽高为0");
 }
 
-function smoothSeries(rows){
- return rows.map((p,i)=>{
-  const vals=[];
-  for(let j=Math.max(0,i-1);j<=Math.min(rows.length-1,i+1);j++){
-   if(Math.abs(rows[j].t-p.t)<=.095)vals.push(rows[j].d);
-  }
-  return {...p,value:q(vals,.5)};
- });
+// V0.2.1: raw, two-sided local valley prominence; do not median-filter fast peaks.
+const COUNT_CONFIG={sensitive:{prominence:.08,min:.10},standard:{prominence:.12,min:.10},conservative:{prominence:.18,min:.10}};
+function segmentsFor(rows){
+ const valid=rows.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.d)&&p.d>=0);
+ const dt=q(valid.slice(1).map((p,i)=>p.t-valid[i].t).filter(x=>x>0),.5)||1/30;
+ const maxGap=Math.max(.075,2.5*dt),segments=[];
+ for(const p of valid){let seg=segments[segments.length-1];if(!seg||p.t<=seg[seg.length-1].t||p.t-seg[seg.length-1].t>maxGap){seg=[];segments.push(seg)}seg.push(p)}
+ return{segments,dt,maxGap};
 }
 function detectCycles(rows,mode){
- const cfg=mode==="sensitive"?{open:.57,close:.43,prominence:.15,min:.08}:mode==="conservative"?{open:.65,close:.35,prominence:.26,min:.13}:{open:.61,close:.39,prominence:.20,min:.10};
- const series=smoothSeries(rows),events=[];
- if(series.length<20)return{count:0,events,series};
- let armed=false,peak=0,last=-100,prev=null,validPoints=0;
- for(const p of series){
-  if(prev!==null&&p.t-prev>.17)armed=false;
-  prev=p.t;
-  const local=[];
-  for(let i=0;i<series.length;i++)if(Math.abs(series[i].t-p.t)<=.85)local.push(series[i].value);
-  const lo=q(local,.10),hi=q(local,.90),span=hi-lo;
-  if(span<.07){armed=false;continue}
-  validPoints++;
-  const open=lo+cfg.open*span,close=lo+cfg.close*span;
-  if(!armed){
-   if(p.value>=open){armed=true;peak=p.value}
-  }else{
-   peak=Math.max(peak,p.value);
-   if(p.value<=close){
-    if(peak-p.value>=Math.max(.05,cfg.prominence*span)&&p.t-last>=cfg.min){
-     events.push({time_s:p.t,amplitude_normalized:peak-p.value});last=p.t;
-    }
-    armed=false;
+ const cfg=COUNT_CONFIG[mode]||COUNT_CONFIG.standard,events=[],{segments,dt}=segmentsFor(rows);
+ for(let k=0;k<segments.length;k++){
+  const a=segments[k],candidates=[];
+  for(let i=1;i<a.length-1;){
+   let j=i;while(j+1<a.length&&a[j+1].d===a[i].d)j++;
+   if(j<a.length-1&&a[i].d<a[i-1].d&&a[j].d<a[j+1].d){
+    const m=Math.floor((i+j)/2),v=a[m].d,t=a[m].t;
+    let left=i-1,right=j+1;
+    // Search to the next lower valley (or local boundary); both sides must rise.
+    for(let z=i-1;z>=0&&t-a[z].t<=.85;z--){if(a[z].d<v)break;if(a[z].d>a[left].d)left=z}
+    for(let z=j+1;z<a.length&&a[z].t-t<=.85;z++){if(a[z].d<v)break;if(a[z].d>a[right].d)right=z}
+    const rise=a[left].d-v,fall=a[right].d-v,prom=Math.min(rise,fall);
+    if(prom>=cfg.prominence&&t-a[left].t<=.85&&a[right].t-t<=.85)candidates.push({time_s:t,amplitude_normalized:prom,prominence:prom,segment:k,valley_d:v});
    }
+   i=j+1;
   }
+  // Resolve close competing valleys by prominence, rather than accepting the first one.
+  const kept=[];for(const e of candidates.sort((a,b)=>b.prominence-a.prominence)){if(kept.every(x=>Math.abs(e.time_s-x.time_s)>=cfg.min-Math.min(.02,dt/2)))kept.push(e)}
+  events.push(...kept.sort((a,b)=>a.time_s-b.time_s));
  }
- return{count:events.length,events,series,validPoints};
+ return{count:events.length,events,segment_count:segments.length};
 }
 function finger(rows){
- if(rows.length<25)return{valid:false,reason:"关键点有效采样点不足25个"};
+ if(rows.length<25)return{valid:false,reason:"关键点有效采样点不足25个",count:null,events:[]};
  const standard=detectCycles(rows,"standard"),sensitive=detectCycles(rows,"sensitive"),conservative=detectCycles(rows,"conservative");
- const ev=standard.events,periods=ev.slice(1).map((x,i)=>x.time_s-ev[i].time_s),m=mean(periods),std=sd(periods);
+ const ev=standard.events,periods=ev.slice(1).map((x,i)=>x.segment===ev[i].segment?x.time_s-ev[i].time_s:null).filter(Number.isFinite),m=mean(periods),std=sd(periods);
  const t0=rows[0].t,t1=rows[rows.length-1].t,half=(t0+t1)/2;
  const first=ev.filter(x=>x.time_s<half).map(x=>x.amplitude_normalized),last=ev.filter(x=>x.time_s>=half).map(x=>x.amplitude_normalized);
- const slopeDen=ev.reduce((sum,e,i)=>sum+(i-(ev.length-1)/2)**2,0);
- const ampMean=mean(ev.map(x=>x.amplitude_normalized));
- const slope=ev.length>=3&&slopeDen>0?ev.reduce((s,e,i)=>s+(i-(ev.length-1)/2)*(e.amplitude_normalized-ampMean),0)/slopeDen:null;
- const valid=standard.count>=2;
- return{
-  valid,reason:valid?"已输出自动候选计数，需与人工次数对照":"有效完整开合周期太少，不输出可靠计数",
-  count:valid?standard.count:null,candidate_count_standard:standard.count,candidate_count_sensitive:sensitive.count,candidate_count_conservative:conservative.count,
-  rate_hz:valid?standard.count/Math.max(.01,t1-t0):null,mean_interval_ms:m!==null?m*1000:null,
-  interval_cv_pct:m>0&&std!==null?100*std/m:null,
-  amplitude_slope_per_cycle:slope,
-  first_half_mean_amplitude:mean(first),second_half_mean_amplitude:mean(last),
-  amplitude_decrement_pct:first.length&&last.length&&mean(first)>0?100*(mean(first)-mean(last))/mean(first):null,
-  threshold_disagreement:Math.max(standard.count,sensitive.count,conservative.count)-Math.min(standard.count,sensitive.count,conservative.count),
-  events:ev
- };
+ const slopeDen=ev.reduce((sum,e,i)=>sum+(i-(ev.length-1)/2)**2,0),ampMean=mean(ev.map(x=>x.amplitude_normalized)),valid=standard.count>=2;
+ return{valid,reason:valid?"原始信号局部谷值候选计数，需与人工次数对照":"有效对合候选不足2次",count:valid?standard.count:null,candidate_count_standard:standard.count,candidate_count_sensitive:sensitive.count,candidate_count_conservative:conservative.count,rate_hz:valid?standard.count/Math.max(.01,t1-t0):null,mean_interval_ms:m!==null?m*1000:null,interval_cv_pct:m>0&&std!==null?100*std/m:null,amplitude_slope_per_cycle:ev.length>=3&&slopeDen>0?ev.reduce((s,e,i)=>s+(i-(ev.length-1)/2)*(e.amplitude_normalized-ampMean),0)/slopeDen:null,first_half_mean_amplitude:mean(first),second_half_mean_amplitude:mean(last),amplitude_decrement_pct:first.length&&last.length&&mean(first)>0?100*(mean(first)-mean(last))/mean(first):null,threshold_disagreement:Math.max(standard.count,sensitive.count,conservative.count)-Math.min(standard.count,sensitive.count,conservative.count),segment_count:standard.segment_count,events:ev};
 }
 function draw(rows,events,type){
  const c=$("plot"),ctx=c.getContext("2d"),W=c.width,H=c.height;
@@ -238,7 +220,7 @@ function analyze(r){
   };
   const result={...base,valid:false,cycles:[],summary:null,frames:[],reason:""};
   if(old.valid!==true || (finite(r.detected_fraction)&&r.detected_fraction<.7)){
-    result.reason="原版质量控制未通过；不计算V0.6运动学指标";
+    result.reason="质量控制未通过；不计算运动学指标";
     return result;
   }
   const events=(old.events||[])
@@ -246,7 +228,7 @@ function analyze(r){
     .sort((a,b)=>a.time_s-b.time_s);
   const raw=(r.raw_frames||[])
     .map(f=>({
-      t:Number(f.actual_video_time_s??f.t),
+      t:Number(f.t??f.requested_time_s),
       d:Number(f.d)
     }))
     .filter(f=>finite(f.t)&&finite(f.d))
@@ -260,42 +242,25 @@ function analyze(r){
     return result;
   }
 
-  // 三点中值滤波：仅用于抑制单帧突变，保留原始 d。
-  const frames=raw.map((f,i)=>({
-    ...f,
-    smooth:median(
-      raw.slice(Math.max(0,i-1),Math.min(raw.length,i+2))
-        .map(v=>v.d)
-    )
-  }));
+  // Keep raw distance extrema to avoid attenuation of fast taps.
+  // t in the event and raw samples is the same requested sampling clock (not verified frame PTS).
+  const frames=raw.map(f=>({...f,smooth:f.d}));
   result.frames=frames;
   const cycles=[];
   for(let k=0;k<events.length-1;k++){
-    const t0=events[k].time_s,t1=events[k+1].time_s;
+    const e0=events[k],e1=events[k+1],t0=e0.time_s,t1=e1.time_s;
+    if(e0.segment!==e1.segment)continue;
     const T=t1-t0;
-    if(T<.10||T>3)continue;
-    const s=frames.filter(
-      f=>f.t>=t0-.6*dt && f.t<=t1+.6*dt
-    );
-    if(s.length<4)continue;
-    const gap=s.some((f,i)=>
-      i>0 && f.t-s[i-1].t>Math.max(.12,2.5*dt)
-    );
-    if(gap)continue;
-    let p=0;
-    for(let i=1;i<s.length;i++){
-      if(s[i].smooth>s[p].smooth)p=i;
-    }
+    if(T<.08||T>3)continue;
+    const s=frames.filter(f=>f.t>=t0-.45*dt&&f.t<=t1+.45*dt);
+    if(s.length<3||s.some((f,i)=>i>0&&f.t-s[i-1].t>Math.max(.075,2.5*dt)))continue;
+    let p=0;for(let i=1;i<s.length;i++)if(s[i].d>s[p].d)p=i;
     if(p<1||p>=s.length-1)continue;
     const a=s[0],peak=s[p],b=s[s.length-1];
-    const openDuration=peak.t-a.t;
-    const closeDuration=b.t-peak.t;
+    const openDuration=peak.t-a.t,closeDuration=b.t-peak.t;
     if(openDuration<=0||closeDuration<=0)continue;
-    const rise=peak.smooth-a.smooth;
-    const fall=peak.smooth-b.smooth;
-    const amp=(rise+fall)/2;
-    if(amp<.04||rise<=0||fall<=0)continue;
-
+    const rise=peak.d-a.d,fall=peak.d-b.d,amp=(rise+fall)/2;
+    if(Math.min(rise,fall)<COUNT_CONFIG.standard.prominence)continue;
     cycles.push({
       record_id:result.record_id,
       cycle:k+1,
@@ -338,7 +303,7 @@ function analyze(r){
     ):[];
 
   result.valid=true;
-  result.reason="已完成V0.6探索性运动学分析";
+  result.reason="已完成V0.2.1原始极值运动学分析";
   result.summary={
     original_count:old.count,
     full_cycles:cycles.length,
@@ -365,7 +330,7 @@ function analyze(r){
   return result;
 }
 
-const VERSION='0.2.0';
+const VERSION='0.2.1';
 let S=null,queue=[],cursor=0,retake=null,selected=null,previewToken=0,reviewSlot=null,busy=false,stopBatch=false,restTimer=null;
 const nameSide=h=>h==='R'?'右手':'左手';
 const panels=['setup','capture','rest','batch','reviewPanel','resultPanel'];
@@ -379,7 +344,7 @@ function newVideo(file){releaseVideo();fileURL=URL.createObjectURL(file);v.src=f
 function capSlot(){return retake===null?cursor:retake}
 function updateSave(){const s=S.slots[capSlot()];$('saveClip').disabled=!selected||!selected.ready||!$('sideConfirm').checked||(!S.practices[s.hand]&&!$('practiced').checked)}
 function capturePage(){const i=capSlot(),s=S.slots[i];show('capture');$('capture').insertBefore(v,$('sideConfirm').parentElement);releaseVideo();selected=null;previewToken++;$('file').value='';$('sideConfirm').checked=false;$('practiced').checked=!!S.practices[s.hand];$('practice').hidden=!!S.practices[s.hand];$('taskTitle').textContent='采集 '+(i+1)+'/'+S.slots.length+'：'+slotName(s);$('slots').replaceChildren(...S.slots.map((x,j)=>{const e=textNode('span',slotName(x));if(i===j)e.className='active';return e}));setClipStatus('请直接选择视频文件。模型将在全部采集完成后加载。');updateSave()}
-$('begin').onclick=()=>{const first=$('first').value,other=first==='R'?'L':'R',rounds=$('mode').value==='research'?2:1;S={version:VERSION,source_engine:'0.5.1',kinematics_engine:'0.6',session_id:'B'+Date.now(),subject_id:$('subject').value.trim()||'TEST',visit_id:$('visit').value.trim()||'S1',mode:$('mode').value,created_at:new Date().toISOString(),requested_sampling_fps:Number($('samplefps').value),protocol:{target_count:10,practice_per_hand:3,minimum_page_rest_s:5,analysis_limit_s:30},slots:[],practices:{},rests:[],captures:[],records:[],attempts:[]};for(let r=1;r<=rounds;r++)for(const h of [first,other])S.slots.push({hand:h,round:r});queue=S.slots.map((s,i)=>({slot:i,state:'pending',file:null,record:null}));cursor=0;retake=null;capturePage()};
+$('begin').onclick=()=>{const first=$('first').value,other=first==='R'?'L':'R',rounds=$('mode').value==='research'?2:1;S={version:VERSION,source_engine:'0.5.1',counting_engine:'raw-valley-0.2.1',kinematics_engine:'0.2.1',session_id:'B'+Date.now(),subject_id:$('subject').value.trim()||'TEST',visit_id:$('visit').value.trim()||'S1',mode:$('mode').value,created_at:new Date().toISOString(),requested_sampling_fps:Number($('samplefps').value),protocol:{target_count:10,practice_per_hand:3,minimum_page_rest_s:5,analysis_limit_s:30},slots:[],practices:{},rests:[],captures:[],records:[],attempts:[]};for(let r=1;r<=rounds;r++)for(const h of [first,other])S.slots.push({hand:h,round:r});queue=S.slots.map((s,i)=>({slot:i,state:'pending',file:null,record:null}));cursor=0;retake=null;capturePage()};
 $('practiced').onchange=$('sideConfirm').onchange=updateSave;
 $('file').onchange=async()=>{const f=$('file').files?.[0];if(!f)return;const token=++previewToken;selected=null;updateSave();setClipStatus('正在读取 '+f.name);try{newVideo(f);await metadata(v);if(token!==previewToken)return;selected={file:f,ready:true,width:v.videoWidth,height:v.videoHeight,duration:v.duration};setClipStatus(f.name+' · '+v.videoWidth+'×'+v.videoHeight+' · '+fmt(v.duration,2)+' 秒'+(v.duration>30?'（分析仅取前30秒，建议重新剪辑）':''));}catch(e){if(token===previewToken)setClipStatus('读取失败：'+e.message+'。请重新选择兼容 H.264 MP4 视频。')}finally{if(token===previewToken){$('file').value='';updateSave()}}};
 function captureDone(skipped){const i=capSlot(),s=S.slots[i],item=queue[i];if(!skipped&&$('saveClip').disabled)return;if(!skipped&&!S.practices[s.hand])S.practices[s.hand]={confirmed_at:new Date().toISOString(),self_reported_repetitions:3};if(item.record){item.record.superseded=true;item.record.included=false}if(item.capture)item.capture.status='superseded';const cap={slot:i,side:nameSide(s.hand),round:s.round,saved_at:new Date().toISOString(),status:skipped?'skipped':'queued',file_name:skipped?null:selected.file.name,bytes:skipped?null:selected.file.size,width:skipped?null:selected.width,height:skipped?null:selected.height,duration_s:skipped?null:selected.duration,confirmed_hand:!skipped};S.captures.push(cap);Object.assign(item,{capture:cap,state:cap.status,file:skipped?null:selected.file,record:null,error:null});previewToken++;releaseVideo();selected=null;if(retake!==null){retake=null;batchPage();return}cursor++;if(cursor>=queue.length){batchPage();return}show('rest');const start=performance.now();$('next').disabled=true;function tick(){const sec=(performance.now()-start)/1000;$('clock').textContent=String(Math.max(0,Math.ceil(5-sec)));$('next').disabled=sec<5}tick();clearInterval(restTimer);restTimer=setInterval(tick,100);$('next').onclick=()=>{if(performance.now()-start<5000)return;clearInterval(restTimer);S.rests.push({next_slot:cursor,page_rest_s:(performance.now()-start)/1000,basis:'capture_saved_to_next_guide'});capturePage()}}
@@ -389,7 +354,7 @@ function renderQueue(){const root=$('queue');root.replaceChildren();for(const it
 async function runClip(item){const file=item.file,s=S.slots[item.slot];newVideo(file);await metadata(v);const fps=S.requested_sampling_fps,duration=Math.min(S.protocol.analysis_limit_s,v.duration),total=Math.max(1,Math.floor(duration*fps));const run={cancelled:false,rows:[],attempts:0,detected:0,total,fps,lastStamp:-1,errors:[],startISO:new Date().toISOString()};job=run;if(stopBatch)run.cancelled=true;v.pause();v.controls=false;progress(0,total);const started=performance.now();try{await primeVideo(v);const frameCanvas=document.createElement('canvas'),maxSide=960,scale=Math.min(1,maxSide/Math.max(v.videoWidth,v.videoHeight));frameCanvas.width=Math.max(2,Math.round(v.videoWidth*scale));frameCanvas.height=Math.max(2,Math.round(v.videoHeight*scale));const frameCtx=frameCanvas.getContext('2d',{willReadFrequently:true});if(!frameCtx)throw Error('无法创建视频分析Canvas');await detector.setOptions({runningMode:'IMAGE'});
 // Same timestamp requests, seek, canvas, detector, distance, and row format as video.js V0.5.1.
 for(let i=0;i<total;i++){if(run.cancelled)throw Error('已由用户中止');const t=Math.min(duration-.005,(i+.5)/fps);await seek(v,t,run);if(run.cancelled)throw Error('已由用户中止');const stamp=Math.max(run.lastStamp+1,Math.round(t*1000));if(v.videoWidth<2||v.videoHeight<2||v.readyState<2)throw Error('无有效解码画面');frameCtx.drawImage(v,0,0,frameCanvas.width,frameCanvas.height);const landmarks=detector.detect(frameCanvas).landmarks?.[0];run.lastStamp=stamp;run.attempts++;if(landmarks){run.detected++;const scale=distance(landmarks[0],landmarks[9]);if(scale>.00001)run.rows.push({requested_time_s:t,actual_video_time_s:v.currentTime,t,d:distance(landmarks[4],landmarks[8])/scale,x:(landmarks[8].x-landmarks[0].x)/scale,y:(landmarks[8].y-landmarks[0].y)/scale})}if(i%10===0||i===total-1){progress(i+1,total);status(slotName(s)+'：'+(i+1)+'/'+total+'，检出 '+run.detected);await new Promise(resolve=>setTimeout(resolve,0))}}
-if(run.cancelled)throw Error('已由用户中止');const coverage=run.detected/Math.max(1,run.attempts),gaps=run.rows.slice(1).map((p,i)=>p.t-run.rows[i].t),metrics=finger(run.rows),flags=[];if(coverage<.70){flags.push('关键点检出率低于70%');metrics.valid=false;metrics.reason='手部关键点覆盖率不足70%；本次计数无效';metrics.count=null;metrics.rate_hz=null}if(gaps.some(x=>x>.18))flags.push('关键点存在连续缺失');if(metrics.threshold_disagreement>Math.max(3,Math.round((metrics.candidate_count_standard||0)*.2)))flags.push('不同计数阈值差异较大，请人工核对');if(metrics.count!==10)flags.push('自动次数非10');if(v.duration>30)flags.push('视频仅分析前30秒');const record={version:'0.5.1',type:'video',record_id:S.session_id+'-'+item.slot+'-'+Date.now(),slot:item.slot,round:s.round,created_at:new Date().toISOString(),subject_id:S.subject_id,visit_id:S.visit_id,side:nameSide(s.hand),task:'finger',file_name:file.name,requested_sampling_fps:fps,planned_samples:total,processed_samples:run.attempts,detected_samples:run.detected,detected_fraction:coverage,usable_fraction:run.rows.length/Math.max(1,run.attempts),record_duration_s:duration,video_width:v.videoWidth,video_height:v.videoHeight,source_fps_verified:false,timestamp_source:'requested_seek_currentTime_not_verified_frame_pts',quality_flags:flags,metrics,raw_frames:run.rows,manual_count:null,review:'未复核',included:false,analysis_wall_s:(performance.now()-started)/1000};record.kinematics=analyze(record);return record;
+if(run.cancelled)throw Error('已由用户中止');const coverage=run.detected/Math.max(1,run.attempts),gaps=run.rows.slice(1).map((p,i)=>p.t-run.rows[i].t),metrics=finger(run.rows),flags=[];if(coverage<.70){flags.push('关键点检出率低于70%');metrics.valid=false;metrics.reason='手部关键点覆盖率不足70%；本次计数无效';metrics.count=null;metrics.rate_hz=null}if(gaps.some(x=>x>.18)||metrics.segment_count>1)flags.push('关键点存在连续缺失');if(metrics.threshold_disagreement>0)flags.push('不同计数阈值差异较大，请人工核对');if(metrics.count!==10)flags.push('自动次数非10');if(v.duration>30)flags.push('视频仅分析前30秒');const record={version:'0.5.1',counting_engine:'raw-valley-0.2.1',type:'video',record_id:S.session_id+'-'+item.slot+'-'+Date.now(),slot:item.slot,round:s.round,created_at:new Date().toISOString(),subject_id:S.subject_id,visit_id:S.visit_id,side:nameSide(s.hand),task:'finger',file_name:file.name,requested_sampling_fps:fps,planned_samples:total,processed_samples:run.attempts,detected_samples:run.detected,detected_fraction:coverage,usable_fraction:run.rows.length/Math.max(1,run.attempts),record_duration_s:duration,video_width:v.videoWidth,video_height:v.videoHeight,source_fps_verified:false,timestamp_source:'requested_seek_currentTime_not_verified_frame_pts',quality_flags:flags,metrics,raw_frames:run.rows,manual_count:null,review:'未复核',included:false,analysis_wall_s:(performance.now()-started)/1000};record.kinematics=analyze(record);return record;
 }finally{job=null;v.controls=true}}
 $('runBatch').onclick=async()=>{if(busy)return;busy=true;stopBatch=false;renderQueue();try{await load();for(const item of queue){if(stopBatch)break;if(!item.file||!['queued','failed'].includes(item.state))continue;item.state='running';renderQueue();try{const r=await runClip(item);item.record=r;item.state='analyzed';item.capture.status='analyzed';S.records.push(r);item.error=null}catch(e){item.state=stopBatch?'queued':'failed';item.error=e.message||String(e);item.capture.status=item.state;S.attempts.push({slot:item.slot,at:new Date().toISOString(),status:item.state,error:item.error})}renderQueue()}status(stopBatch?'已停止；已完成的记录保留，可继续分析。':'分析结束。请复核每轮结果；失败项目可重试或重录。')}catch(e){status('模型加载失败：'+e.message+'。视频队列已保留。')}finally{busy=false;releaseVideo();renderQueue()}};
 $('cancel').onclick=()=>{stopBatch=true;if(job)job.cancelled=true;status('已请求中止。')};document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){stopBatch=true;if(job)job.cancelled=true;status('切到后台，已请求中止。')}});
@@ -401,7 +366,7 @@ const features=['mean_amplitude','mean_speed','mean_cycle_ms','cycle_cv_pct','am
 function aggregate(){const included=S.records.filter(inclusion),groups={};for(const side of ['右手','左手']){const rs=included.filter(r=>r.side===side);groups[side]={n:rs.length,expected_n:S.mode==='research'?2:1};for(const k of features)groups[side][k]=mean(rs.map(r=>r.kinematics.summary?.[k]).filter(Number.isFinite));groups[side].rate_hz=mean(rs.map(r=>r.kinematics.summary?.mean_cycle_ms).filter(x=>Number.isFinite(x)&&x>0).map(x=>1000/x))}const asymmetry={};for(const k of ['mean_amplitude','mean_speed','rate_hz']){const a=groups['右手'][k],b=groups['左手'][k];asymmetry[k]=groups['右手'].n===groups['右手'].expected_n&&groups['左手'].n===groups['左手'].expected_n&&Number.isFinite(a)&&Number.isFinite(b)&&a+b>0?200*Math.abs(a-b)/(a+b):null}return{groups,asymmetry_pct:asymmetry}}
 function resultsPage(){show('resultPanel');const body=$('results').querySelector('tbody');body.replaceChildren();for(const item of queue){const r=item.record,k=r?.kinematics.summary||{},tr=document.createElement('tr');for(const x of [slotName(S.slots[item.slot]),r?.metrics.count??'—',r?.manual_count??'—',r?fmt(r.detected_fraction*100,1)+'%':'—',r?.kinematics.cycles.length??'—',fmt(k.mean_amplitude,3),fmt(k.mean_speed,3),fmt(k.cycle_cv_pct),fmt(k.amplitude_decrement_pct),fmt(k.speed_decrement_pct),r?inclusion(r)?'是':'否':item.state])tr.append(textNode('td',String(x)));body.append(tr)}const a=aggregate();$('resultNote').textContent='右手纳入 '+a.groups['右手'].n+'/'+a.groups['右手'].expected_n+'；左手纳入 '+a.groups['左手'].n+'/'+a.groups['左手'].expected_n+'。未完成或未通过复核的试次不纳入双侧汇总。';$('aggregate').replaceChildren(...['右手','左手'].map(side=>textNode('p',side+'均值：幅度 '+fmt(a.groups[side].mean_amplitude,3)+'；速度 '+fmt(a.groups[side].mean_speed,3)+'；周期频率 '+fmt(a.groups[side].rate_hz,2)+' Hz')));$('aggregate').append(textNode('p','双侧不对称指数：幅度 '+fmt(a.asymmetry_pct.mean_amplitude)+'%；速度 '+fmt(a.asymmetry_pct.mean_speed)+'%；频率 '+fmt(a.asymmetry_pct.rate_hz)+'%。'))}
 $('backResults').onclick=batchPage;
-const filename=()=>safe(S.subject_id)+'_'+safe(S.visit_id)+'_bilateral_v020';
+const filename=()=>safe(S.subject_id)+'_'+safe(S.visit_id)+'_bilateral_v021';
 function saveCsv(rows,cols,suffix){download(makeCSV(rows,cols),filename()+suffix+'.csv','text/csv;charset=utf-8')}
 $('exportJSON').onclick=()=>download(JSON.stringify({...S,exported_at:new Date().toISOString(),aggregate:aggregate()},null,2),filename()+'_full.json','application/json;charset=utf-8');
 $('exportCSV').onclick=()=>saveCsv(S.records.map(r=>({record_id:r.record_id,side:r.side,round:r.round,file_name:r.file_name,detected_fraction:r.detected_fraction,usable_fraction:r.usable_fraction,auto_count:r.metrics.count,manual_count:r.manual_count,review:r.review,included:inclusion(r),superseded:!!r.superseded,quality_flags:r.quality_flags,full_cycles:r.kinematics.cycles.length,...r.kinematics.summary})),['record_id','side','round','file_name','detected_fraction','usable_fraction','auto_count','manual_count','review','included','superseded','quality_flags','full_cycles',...features],'_summary');
