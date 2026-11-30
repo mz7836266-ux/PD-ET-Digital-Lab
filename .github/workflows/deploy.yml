@@ -101,7 +101,12 @@ jobs:
           test -s dist/spiral-wave.html
           test -s dist/hand-open.html
           test -s dist/forearm-rotate.html
-
+      - name: Include bilateral finger test page
+        run: |
+          test -f finger-bilateral.html
+          cp finger-bilateral.html dist/finger-bilateral.html
+          test -s dist/finger-bilateral.html
+          echo "Bilateral finger test page prepared."
           echo "Three new motor task pages prepared."
 
 
